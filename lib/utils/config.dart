@@ -182,6 +182,13 @@ class AppConfig extends ChangeNotifier {
         'preset_default': 'Mặc định',
         'preset_default_hint': 'Buddy có sẵn, không dùng ảnh tùy chỉnh',
         'preset_preview': 'Xem trước buddy',
+        'about': 'Giới thiệu',
+        'app_version': 'Phiên bản',
+        'check_update': 'Kiểm tra cập nhật',
+        'update_open_failed': 'Không mở được Microsoft Store. Mở liên kết này để kiểm tra cập nhật:',
+        'copy_link': 'Sao chép liên kết',
+        'link_copied': 'Đã sao chép liên kết',
+        'close': 'Đóng',
       },
       'en': {
         'title': 'TScreen Funny Animation',
@@ -229,6 +236,13 @@ class AppConfig extends ChangeNotifier {
         'preset_default': 'Default',
         'preset_default_hint': 'Built-in buddy, no custom parts',
         'preset_preview': 'Buddy preview',
+        'about': 'About',
+        'app_version': 'Version',
+        'check_update': 'Check for updates',
+        'update_open_failed': 'Could not open Microsoft Store. Open this link to check for updates:',
+        'copy_link': 'Copy link',
+        'link_copied': 'Link copied',
+        'close': 'Close',
       },
     };
     return localized[locale.languageCode]?[k] ?? k;

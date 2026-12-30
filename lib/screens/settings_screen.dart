@@ -1,6 +1,9 @@
 ﻿import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:package_info_plus/package_info_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../utils/config.dart';
 import '../widgets/t_funny_buddy.dart';
 
@@ -12,6 +15,11 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> {
   final ImagePicker _picker = ImagePicker();
+  final Future<PackageInfo> _packageInfo = PackageInfo.fromPlatform();
+
+  // Microsoft Store listing of this app (Store ID 9PJ045S4S55C).
+  static const String _storeUri = 'ms-windows-store://pdp/?ProductId=9PJ045S4S55C';
+  static const String _storeWebUrl = 'https://apps.microsoft.com/detail/9PJ045S4S55C';
 
   @override
   Widget build(BuildContext context) {
@@ -144,9 +152,83 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ],
             ),
           ),
+          const Divider(height: 32),
+          _sectionTitle(cfg.translate('about')),
+          FutureBuilder<PackageInfo>(
+            future: _packageInfo,
+            builder: (context, snapshot) {
+              final info = snapshot.data;
+              final versionText = info == null
+                  ? '${cfg.translate('app_version')} …'
+                  : '${cfg.translate('app_version')} ${info.version} (build ${info.buildNumber})';
+              return ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.info_outline),
+                title: Text(versionText),
+              );
+            },
+          ),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: ElevatedButton.icon(
+              icon: const Icon(Icons.system_update_alt),
+              label: Text(cfg.translate('check_update')),
+              onPressed: _checkForUpdate,
+            ),
+          ),
         ],
       ),
     );
+  }
+
+  Future<void> _checkForUpdate() async {
+    var opened = false;
+    try {
+      opened = await launchUrl(Uri.parse(_storeUri), mode: LaunchMode.externalApplication);
+    } catch (_) {
+      opened = false;
+    }
+    if (!opened) {
+      try {
+        opened = await launchUrl(Uri.parse(_storeWebUrl), mode: LaunchMode.externalApplication);
+      } catch (_) {
+        opened = false;
+      }
+    }
+    if (!opened && mounted) {
+      final cfg = AppConfig.instance;
+      await showDialog<void>(
+        context: context,
+        builder: (c) => AlertDialog(
+          title: Text(cfg.translate('check_update')),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(cfg.translate('update_open_failed')),
+              const SizedBox(height: 8),
+              const SelectableText(_storeWebUrl),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () async {
+                await Clipboard.setData(const ClipboardData(text: _storeWebUrl));
+                if (c.mounted) Navigator.pop(c);
+                if (mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(cfg.translate('link_copied'))));
+                }
+              },
+              child: Text(cfg.translate('copy_link')),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(c),
+              child: Text(cfg.translate('close')),
+            ),
+          ],
+        ),
+      );
+    }
   }
 
   Widget _sectionTitle(String text) => Padding(
